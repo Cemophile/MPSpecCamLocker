@@ -1,0 +1,27 @@
+﻿<Prefab>
+	<Window>
+		<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" IsVisible="@IsVisible">
+			<Children>
+
+				<!-- Y position croshair PositionYOffset="35" -->
+				<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="50" SuggestedHeight="50" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="30" DoNotAcceptEvents="true">
+					<Children>
+
+						<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="3" SuggestedHeight="12" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="@CrosshairOffsetNegative" Sprite="BlankWhiteSquare_9" Color="#00FF00FF" AlphaFactor="0.9" DoNotAcceptEvents="true" />
+
+						<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="3" SuggestedHeight="12" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="@CrosshairOffset" Sprite="BlankWhiteSquare_9" Color="#00FF00FF" AlphaFactor="0.9" DoNotAcceptEvents="true" />
+
+						<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="12" SuggestedHeight="3" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@CrosshairOffsetNegative" Sprite="BlankWhiteSquare_9" Color="#00FF00FF" AlphaFactor="0.9" DoNotAcceptEvents="true" />
+
+						<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="12" SuggestedHeight="3" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@CrosshairOffset" Sprite="BlankWhiteSquare_9" Color="#00FF00FF" AlphaFactor="0.9" DoNotAcceptEvents="true" />
+
+						<!-- Dot (Remove comment line to enable) -->
+						<!-- <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="4" SuggestedHeight="4" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#00FF00FF" AlphaFactor="1.0" DoNotAcceptEvents="true" /> -->
+
+					</Children>
+				</Widget>
+
+			</Children>
+		</Widget>
+	</Window>
+</Prefab>

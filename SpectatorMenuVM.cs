@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TaleWorlds.Core;
+using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
@@ -98,8 +99,33 @@ namespace MPSpecCamLocker
         private Action<Agent> _onSpectateAction;
         private MBBindingList<SpectatorPlayerItemVM> _team1Players;
         private MBBindingList<SpectatorPlayerItemVM> _team2Players;
-
         private HashSet<MissionPeer> _highlightedPeers;
+
+        private string _searchText = "";
+
+        // HOTKEY VARIABLES
+        private int _listeningMode = 0; // 0 = Idle, 1 = Changing Menu, 2 = Changing Lock
+
+        [DataSourceProperty]
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (value != _searchText)
+                {
+                    _searchText = value;
+                    OnPropertyChangedWithValue(value, "SearchText");
+                    RefreshPlayers();
+                }
+            }
+        }
+
+        [DataSourceProperty]
+        public string MenuKeyText => _listeningMode == 1 ? "PRESS ANY KEY" : "MENU: " + Settings.MenuKey.ToString();
+
+        [DataSourceProperty]
+        public string CamLockKeyText => _listeningMode == 2 ? "PRESS ANY KEY" : "LOCK: " + Settings.CamLockKey.ToString();
 
         [DataSourceProperty]
         public MBBindingList<SpectatorPlayerItemVM> Team1Players
@@ -132,10 +158,48 @@ namespace MPSpecCamLocker
         public SpectatorMenuVM(Action<Agent> onSpectateAction)
         {
             _onSpectateAction = onSpectateAction;
-            _highlightedPeers = new HashSet<MissionPeer>(); // Memory start
+            _highlightedPeers = new HashSet<MissionPeer>();
             Team1Players = new MBBindingList<SpectatorPlayerItemVM>();
             Team2Players = new MBBindingList<SpectatorPlayerItemVM>();
+            RefreshKeyTexts();
             RefreshPlayers();
+        }
+
+        //  HOTKEY LOGIC 
+        public void ExecuteChangeMenuKey()
+        {
+            _listeningMode = 1;
+            RefreshKeyTexts();
+        }
+
+        public void ExecuteChangeCamLockKey()
+        {
+            _listeningMode = 2;
+            RefreshKeyTexts();
+        }
+
+        public bool IsListeningForKey()
+        {
+            return _listeningMode != 0;
+        }
+
+        public void AssignKey(InputKey key)
+        {
+            if (key != InputKey.Escape && key != InputKey.LeftMouseButton && key != InputKey.RightMouseButton)
+            {
+                if (_listeningMode == 1) Settings.MenuKey = key;
+                else if (_listeningMode == 2) Settings.CamLockKey = key;
+                Settings.Save();
+            }
+
+            _listeningMode = 0;
+            RefreshKeyTexts();
+        }
+
+        private void RefreshKeyTexts()
+        {
+            OnPropertyChangedWithValue(MenuKeyText, "MenuKeyText");
+            OnPropertyChangedWithValue(CamLockKeyText, "CamLockKeyText");
         }
 
         public void RefreshPlayers()
@@ -143,6 +207,7 @@ namespace MPSpecCamLocker
             if (Mission.Current == null) return;
 
             List<Agent> activeAgents = new List<Agent>();
+            string searchLower = _searchText?.ToLower() ?? "";
 
             foreach (var peer in GameNetwork.NetworkPeers)
             {
@@ -150,7 +215,12 @@ namespace MPSpecCamLocker
                 if (missionPeer != null && missionPeer.Team != null &&
                     missionPeer.ControlledAgent != null && missionPeer.ControlledAgent.IsActive())
                 {
-                    activeAgents.Add(missionPeer.ControlledAgent);
+                    string playerName = missionPeer.DisplayedName ?? missionPeer.ControlledAgent.Name;
+
+                    if (string.IsNullOrEmpty(searchLower) || playerName.ToLower().Contains(searchLower))
+                    {
+                        activeAgents.Add(missionPeer.ControlledAgent);
+                    }
                 }
             }
 

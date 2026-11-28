@@ -6,15 +6,57 @@
 				<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1400" SuggestedHeight="850" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#000000CC">
 					<Children>
 
-						<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="30" MarginRight="30" MarginTop="30" MarginBottom="30" StackLayout.LayoutMethod="HorizontalLeftToRight">
+						<!-- SEARCH AND HOTKEYS -->
+						<ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="45" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="30" StackLayout.LayoutMethod="HorizontalLeftToRight">
 							<Children>
 
+								<!-- Search Bar -->
+								<Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" Sprite="BlankWhiteSquare_9" Color="#1C1C1CFF">
+									<Children>
+										<Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#F1C40FFF">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="SEARCH" Brush.FontSize="18" Brush.FontColor="#000000FF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+											</Children>
+										</Widget>
+										<EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="110" MarginRight="10" Text="@SearchText" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentY="Center"/>
+									</Children>
+								</Widget>
+
+								<!-- Menu Key Change Button -->
+								<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="200" MarginLeft="20" Brush="Button.Main" Command.Click="ExecuteChangeMenuKey">
+									<Children>
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2980B9FF" DoNotAcceptEvents="true">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@MenuKeyText" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+											</Children>
+										</Widget>
+									</Children>
+								</ButtonWidget>
+
+								<!-- Lock Key Change Button -->
+								<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="200" MarginLeft="20" Brush="Button.Main" Command.Click="ExecuteChangeCamLockKey">
+									<Children>
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#C0392BFF" DoNotAcceptEvents="true">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@CamLockKeyText" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+											</Children>
+										</Widget>
+									</Children>
+								</ButtonWidget>
+
+							</Children>
+						</ListPanel>
+
+						<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="30" MarginRight="30" MarginTop="90" MarginBottom="30" StackLayout.LayoutMethod="HorizontalLeftToRight">
+							<Children>
+
+								<!-- TEAM 1 (Left) -->
 								<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="VerticalBottomToTop">
 									<Children>
 
 										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#2980B9FF">
 											<Children>
-												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Attacker Team" Brush.FontSize="20" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" />
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Attackers" Brush.FontSize="20" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" />
 											</Children>
 										</Widget>
 
@@ -64,12 +106,13 @@
 									</Children>
 								</ListPanel>
 
+								<!-- TEAM 2 (Right) -->
 								<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="VerticalBottomToTop" MarginLeft="40">
 									<Children>
 
 										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#C0392BFF">
 											<Children>
-												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Defender Team" Brush.FontSize="20" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" />
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Defenders" Brush.FontSize="20" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" />
 											</Children>
 										</Widget>
 
