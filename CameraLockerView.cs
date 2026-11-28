@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using TaleWorlds.Core;
 using TaleWorlds.Engine;
+using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
@@ -20,12 +21,27 @@ namespace MPSpecCamLocker
         private MissionPeer _cachedPeer;
         private Team _cachedTeam;
 
-        private Camera _customCamera;
-        private float _customDistance = 3.2f;
+        // Oyunun kendi spectator kamera kilidi (StreamerToolsLite ile ayni yontem):
+        // MissionScreen.SetCameraLockState(true) + _missionCameraModeLogic = null.
+        private static readonly FieldInfo CameraModeLogicField =
+            typeof(MissionScreen).GetField("_missionCameraModeLogic",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        private GauntletLayer _menuLayer;
+        private SpectatorMenuVM _menuVM;
+        private bool _isMenuOpen;
+        private float _menuRefreshTimer = 0f;
+
+        private GauntletLayer _crosshairLayer;
+        private SpectatorCrosshairVM _customCrosshairVM;
 
         public override void OnMissionScreenInitialize()
         {
             base.OnMissionScreenInitialize();
+
+            // Load custom hotkeys
+            Settings.Load();
+
             MissionScreen.SetCustomAgentListToSpectateGatherer(
                 new MissionScreen.GatherCustomAgentListToSpectateDelegate(SpectatableAgents));
         }
@@ -37,42 +53,119 @@ namespace MPSpecCamLocker
             return _cachedPeer.ControlledAgent == null || !_cachedPeer.ControlledAgent.IsActive();
         }
 
-        private void SwitchSpectatedAgent(int direction)
+        private void CloseMenu()
         {
-            List<Agent> agents = SpectatableAgents(null);
-            if (agents == null || agents.Count == 0) return;
-
-            Agent current = MissionScreen.LastFollowedAgent;
-            int currentIndex = current != null ? agents.IndexOf(current) : -1;
-
-            if (direction > 0)
+            if (_menuLayer != null)
             {
-                currentIndex = (currentIndex + 1) % agents.Count;
+                _menuLayer.InputRestrictions.SetInputRestrictions(false, InputUsageMask.Invalid);
+                MissionScreen.RemoveLayer(_menuLayer);
+                _menuLayer = null;
+            }
+            _isMenuOpen = false;
+        }
+
+        private void ForceSpectateAgent(Agent target)
+        {
+            if (target == null) return;
+
+            PropertyInfo prop = typeof(MissionScreen).GetProperty("LastFollowedAgent", BindingFlags.Public | BindingFlags.Instance);
+            if (prop != null)
+            {
+                MethodInfo setter = prop.GetSetMethod(true);
+                setter?.Invoke(MissionScreen, new object[] { target });
+            }
+
+            CloseMenu();
+        }
+
+        private void ToggleCrosshair(bool show)
+        {
+            if (show && _crosshairLayer == null)
+            {
+                _customCrosshairVM = new SpectatorCrosshairVM();
+                _crosshairLayer = new GauntletLayer("GauntletLayer", 10, false);
+                _crosshairLayer.LoadMovie("SpectatorCrosshairPrefab", _customCrosshairVM);
+                MissionScreen.AddLayer(_crosshairLayer);
+            }
+            else if (!show && _crosshairLayer != null)
+            {
+                MissionScreen.RemoveLayer(_crosshairLayer);
+                _crosshairLayer = null;
+                _customCrosshairVM = null;
+            }
+        }
+
+        private void SetNativeCameraLock(bool locked)
+        {
+            if (MissionScreen == null) return;
+
+            MissionScreen.SetCameraLockState(locked);
+
+            if (CameraModeLogicField == null) return;
+
+            if (locked)
+            {
+                CameraModeLogicField.SetValue(MissionScreen, null);
             }
             else
             {
-                currentIndex--;
-                if (currentIndex < 0)
-                    currentIndex = agents.Count - 1;
+                ICameraModeLogic modeLogic = Mission.Current?.MissionBehaviors
+                    .FirstOrDefault(b => b is ICameraModeLogic) as ICameraModeLogic;
+                CameraModeLogicField.SetValue(MissionScreen, modeLogic);
             }
+        }
 
-            Agent nextAgent = agents[currentIndex];
+        private void SetPerspectiveLock(bool locked, bool announce)
+        {
+            if (_isPerspectiveLocked == locked) return;
 
-            if (nextAgent != current)
+            _isPerspectiveLocked = locked;
+            SetNativeCameraLock(locked);
+            ToggleCrosshair(locked);
+
+            if (announce)
             {
-                
-                PropertyInfo prop = typeof(MissionScreen).GetProperty("LastFollowedAgent", BindingFlags.Public | BindingFlags.Instance);
-                if (prop != null)
-                {
-                    MethodInfo setter = prop.GetSetMethod(true);
-                    setter?.Invoke(MissionScreen, new object[] { nextAgent });
-                }
+                InformationManager.DisplayMessage(
+                    new InformationMessage("CamLock: " + (locked ? "ON" : "OFF"),
+                        Color.ConvertStringToColor("#FFFF0000")));
             }
+        }
+
+        public override void OnMissionScreenFinalize()
+        {
+            if (_isPerspectiveLocked)
+                SetPerspectiveLock(false, false);
+            CloseMenu();
+            ToggleCrosshair(false);
+            base.OnMissionScreenFinalize();
         }
 
         public override void OnMissionScreenTick(float dt)
         {
             if (Mission.Current == null) return;
+
+            if (_isMenuOpen && _menuVM != null)
+            {
+                if (_menuVM.IsListeningForKey())
+                {
+                    foreach (InputKey key in Enum.GetValues(typeof(InputKey)))
+                    {
+                        if (Input.IsKeyReleased(key))
+                        {
+                            _menuVM.AssignKey(key);
+                            break;
+                        }
+                    }
+                    return;
+                }
+
+                _menuRefreshTimer += dt;
+                if (_menuRefreshTimer >= 1.0f)
+                {
+                    _menuVM.RefreshPlayers();
+                    _menuRefreshTimer = 0f;
+                }
+            }
 
             if (_cachedPeer == null)
                 _cachedPeer = GetMyMissionPeer();
@@ -81,81 +174,62 @@ namespace MPSpecCamLocker
                 _cachedTeam = _cachedPeer.Team;
 
             bool isObserving = IsObserving();
+            bool isTrueSpectator = IsSpectator();
 
-            // F10
-            if (Input.IsKeyReleased(InputKey.F8) && isObserving)
+            if (Input.IsKeyReleased(Settings.MenuKey) && isTrueSpectator)
             {
-                _isPerspectiveLocked = !_isPerspectiveLocked;
-                InformationManager.DisplayMessage(
-                    new InformationMessage("CamLock: " + (_isPerspectiveLocked ? "ON" : "OFF"),
-                        Color.ConvertStringToColor("#FFDDDDFF")));
+                _isMenuOpen = !_isMenuOpen;
+
+                if (_isMenuOpen)
+                {
+                    if (_menuVM == null)
+                    {
+                        _menuVM = new SpectatorMenuVM(ForceSpectateAgent);
+                    }
+                    else
+                    {
+                        _menuVM.RefreshPlayers();
+                    }
+
+                    _menuLayer = new GauntletLayer("GauntletLayer", 100, false);
+                    _menuLayer.LoadMovie("SpectatorMenuPrefab", _menuVM);
+                    _menuLayer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
+                    MissionScreen.AddLayer(_menuLayer);
+                }
+                else
+                {
+                    CloseMenu();
+                }
             }
 
-            // Change the current player your spectating 
-            if (_isPerspectiveLocked && isObserving)
+            if (!isTrueSpectator && _isMenuOpen)
             {
-                if (Input.IsKeyReleased(InputKey.LeftMouseButton))
-                {
-                    SwitchSpectatedAgent(1); // next player
-                }
-                else if (Input.IsKeyReleased(InputKey.RightMouseButton))
-                {
-                    SwitchSpectatedAgent(-1); // previous
-                }
+                CloseMenu();
             }
 
-            Agent targetAgent = MissionScreen.LastFollowedAgent;
-
-            bool isTargetValid = targetAgent != null && targetAgent.IsActive() && targetAgent.AgentVisuals != null;
-
-            if (!_isPerspectiveLocked || !isObserving || !isTargetValid)
+            if (Input.IsKeyReleased(Settings.CamLockKey) && isObserving)
             {
-                if (MissionScreen.CustomCamera != null && MissionScreen.CustomCamera == _customCamera)
-                {
-                    MissionScreen.CustomCamera = null;
-                }
+                SetPerspectiveLock(!_isPerspectiveLocked, true);
+            }
 
-                if (!isObserving && _isPerspectiveLocked)
-                {
-                    _isPerspectiveLocked = false;
-                }
+            // Takima girersen / ajan kontrol edersen kilidi birak
+            if (_isPerspectiveLocked && !isObserving)
+            {
+                SetPerspectiveLock(false, false);
                 return;
             }
 
-            // Mouse scroll for zooming
-            float mouseScroll = Input.GetDeltaMouseScroll();
-            if (mouseScroll != 0f)
+            if (!_isPerspectiveLocked) return;
+
+            // Kamera hareketi tamamen oyunun kendi spectator kamerasinda.
+            // Ajan degistirme (sol/sag tik) da oyunun kendisi tarafindan yapiliyor.
+            Agent targetAgent = MissionScreen.LastFollowedAgent;
+            bool isTargetValid = targetAgent != null && targetAgent.IsActive() && targetAgent.AgentVisuals != null;
+
+            if (_customCrosshairVM != null && isTargetValid)
             {
-                _customDistance -= (mouseScroll / 120f) * 0.4f;
-                _customDistance = MBMath.ClampFloat(_customDistance, 1.5f, 6.0f);
+                _customCrosshairVM.UpdateCrosshairState(targetAgent, dt);
             }
-
-            // Custom camera values. Do not edit.
-            if (_customCamera == null)
-            {
-                _customCamera = Camera.CreateCamera();
-            }
-
-            MatrixFrame matrixFrame = MatrixFrame.Identity;
-            matrixFrame.rotation.RotateAboutSide(1.5707964f);
-
-            Vec3 lookDir = targetAgent.LookDirection;
-            matrixFrame.rotation.RotateAboutForward(lookDir.AsVec2.RotationInRadians);
-
-            float clampedZ = TaleWorlds.Library.MathF.Clamp(lookDir.z, -1f, 1f);
-            matrixFrame.rotation.RotateAboutSide(TaleWorlds.Library.MathF.Asin(clampedZ));
-
-            Vec3 eyePos = targetAgent.VisualPosition + new Vec3(0f, 0f, targetAgent.GetEyeGlobalHeight());
-
-            float heightOffset = 0.35f + (_customDistance * 0.05f);
-            Vec3 camPos = eyePos - (lookDir * _customDistance) + (Vec3.Up * heightOffset);
-
-            matrixFrame.origin = camPos;
-            _customCamera.Frame = matrixFrame;
-
-            _customCamera.SetFovVertical(0.785398f, 1.7777f, 0.1f, 1000f);
-
-            MissionScreen.CustomCamera = _customCamera;
         }
 
         private MissionPeer GetMyMissionPeer()
@@ -187,22 +261,26 @@ namespace MPSpecCamLocker
                 catch { return new List<Agent>(); }
 
                 List<Agent> agents = new List<Agent>();
+                Team myTeam = _cachedTeam ?? Agent.Main?.Team;
 
-                if (IsSpectator())
-                {
-                    foreach (var x in snapshot)
-                        if (x != null && x.IsActive() && x.IsHuman)
-                            agents.Add(x);
-                }
-                else
-                {
-                    Team myTeam = _cachedTeam ?? Agent.Main?.Team;
+                int totalPlayers = GameNetwork.NetworkPeers.Count;
 
-                    foreach (var x in snapshot)
+                bool canSpectateEveryone = totalPlayers >= 22;
+
+                foreach (var x in snapshot)
+                {
+                    if (x == null || !x.IsActive() || !x.IsHuman) continue;
+
+                    if (canSpectateEveryone)
                     {
-                        if (x == null || !x.IsActive() || !x.IsHuman) continue;
+                        agents.Add(x);
+                    }
+                    else
+                    {
                         if (myTeam == null || x.Team == myTeam)
+                        {
                             agents.Add(x);
+                        }
                     }
                 }
 

@@ -1,0 +1,174 @@
+<Prefab>
+	<Window>
+		<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" AcceptsMouseEvents="true">
+			<Children>
+
+				<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1400" SuggestedHeight="850" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#000000CC">
+					<Children>
+
+						<!-- SEARCH AND HOTKEYS -->
+						<ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="45" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="30" StackLayout.LayoutMethod="HorizontalLeftToRight">
+							<Children>
+
+								<!-- Search Bar -->
+								<Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" Sprite="BlankWhiteSquare_9" Color="#1C1C1CFF">
+									<Children>
+										<Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="#F1C40FFF">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="SEARCH" Brush.FontSize="18" Brush.FontColor="#000000FF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+											</Children>
+										</Widget>
+										<EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="110" MarginRight="10" Text="@SearchText" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentY="Center"/>
+									</Children>
+								</Widget>
+
+								<!-- Menu Key Change Button -->
+								<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="200" MarginLeft="20" Brush="Button.Main" Command.Click="ExecuteChangeMenuKey">
+									<Children>
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2980B9FF" DoNotAcceptEvents="true">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@MenuKeyText" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+											</Children>
+										</Widget>
+									</Children>
+								</ButtonWidget>
+
+								<!-- Lock Key Change Button -->
+								<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="200" MarginLeft="20" Brush="Button.Main" Command.Click="ExecuteChangeCamLockKey">
+									<Children>
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#C0392BFF" DoNotAcceptEvents="true">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@CamLockKeyText" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+											</Children>
+										</Widget>
+									</Children>
+								</ButtonWidget>
+
+							</Children>
+						</ListPanel>
+
+						<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="30" MarginRight="30" MarginTop="90" MarginBottom="30" StackLayout.LayoutMethod="HorizontalLeftToRight">
+							<Children>
+
+								<!-- TEAM 1 (Left) -->
+								<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="VerticalBottomToTop">
+									<Children>
+
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#2980B9FF">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Attackers" Brush.FontSize="20" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" />
+											</Children>
+										</Widget>
+
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+											<Children>
+												<Standard.VerticalScrollbar Id="Team1Scrollbar" WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="0"/>
+
+												<ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="25" ClipRect="ClipRect" ClipContents="true" InnerPanel="ClipRect\Grid" VerticalScrollbar="..\Team1Scrollbar\Scrollbar" AutoHideScrollBars="true" AcceptsMouseEvents="true">
+													<Children>
+														<Widget Id="ClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+															<Children>
+																<NavigatableGridWidget Id="Grid" DataSource="{Team1Players}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ColumnCount="2" DefaultCellWidth="310" DefaultCellHeight="35">
+																	<ItemTemplate>
+
+																		<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="30">
+																			<Children>
+
+																				<ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.Click="ExecuteToggleHighlight" MarginRight="65">
+																					<Children>
+																						<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@RowColor" DoNotAcceptEvents="true"/>
+																					</Children>
+																				</ButtonWidget>
+
+																				<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Name" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentY="Center" MarginLeft="10" MarginRight="65" DoNotAcceptEvents="true" />
+
+																				<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="60" HorizontalAlignment="Right" Brush="Button.Main" Command.Click="ExecuteSpectate">
+																					<Children>
+																						<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2C3E50FF" DoNotAcceptEvents="true">
+																							<Children>
+																								<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="SPEC" Brush.FontSize="14" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+																							</Children>
+																						</Widget>
+																					</Children>
+																				</ButtonWidget>
+
+																			</Children>
+																		</Widget>
+
+																	</ItemTemplate>
+																</NavigatableGridWidget>
+															</Children>
+														</Widget>
+													</Children>
+												</ScrollablePanel>
+											</Children>
+										</Widget>
+									</Children>
+								</ListPanel>
+
+								<!-- TEAM 2 (Right) -->
+								<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="VerticalBottomToTop" MarginLeft="40">
+									<Children>
+
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#C0392BFF">
+											<Children>
+												<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Defenders" Brush.FontSize="20" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" />
+											</Children>
+										</Widget>
+
+										<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+											<Children>
+												<Standard.VerticalScrollbar Id="Team2Scrollbar" WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="0"/>
+
+												<ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="25" ClipRect="ClipRect" ClipContents="true" InnerPanel="ClipRect\Grid" VerticalScrollbar="..\Team2Scrollbar\Scrollbar" AutoHideScrollBars="true" AcceptsMouseEvents="true">
+													<Children>
+														<Widget Id="ClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+															<Children>
+																<NavigatableGridWidget Id="Grid" DataSource="{Team2Players}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" ColumnCount="2" DefaultCellWidth="310" DefaultCellHeight="35">
+																	<ItemTemplate>
+
+																		<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="30">
+																			<Children>
+
+																				<ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.Click="ExecuteToggleHighlight" MarginRight="65">
+																					<Children>
+																						<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@RowColor" DoNotAcceptEvents="true"/>
+																					</Children>
+																				</ButtonWidget>
+
+																				<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Name" Brush.FontSize="18" Brush.FontColor="#FFFFFFFF" AlignmentY="Center" MarginLeft="10" MarginRight="65" DoNotAcceptEvents="true" />
+
+																				<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="60" HorizontalAlignment="Right" Brush="Button.Main" Command.Click="ExecuteSpectate">
+																					<Children>
+																						<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2C3E50FF" DoNotAcceptEvents="true">
+																							<Children>
+																								<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="SPEC" Brush.FontSize="14" Brush.FontColor="#FFFFFFFF" AlignmentX="Center" AlignmentY="Center" DoNotAcceptEvents="true"/>
+																							</Children>
+																						</Widget>
+																					</Children>
+																				</ButtonWidget>
+
+																			</Children>
+																		</Widget>
+
+																	</ItemTemplate>
+																</NavigatableGridWidget>
+															</Children>
+														</Widget>
+													</Children>
+												</ScrollablePanel>
+											</Children>
+										</Widget>
+									</Children>
+								</ListPanel>
+
+							</Children>
+						</ListPanel>
+
+					</Children>
+				</Widget>
+
+			</Children>
+		</Widget>
+	</Window>
+</Prefab>

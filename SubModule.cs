@@ -67,7 +67,7 @@ namespace MPSpecCamLocker
                 }
 
                 field.SetValue(gameClient, newList);
-                InformationManager.DisplayMessage(new InformationMessage("MPSpecCamLocker ready. Developed by Vader", Colors.Yellow));
+                InformationManager.DisplayMessage(new InformationMessage("MPSpecCamLocker ready. Contact Vader for any issues", Colors.Magenta));
             }
             catch (Exception ex)
             {
